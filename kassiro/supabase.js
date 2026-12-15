@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // URL proyek dari dashboard Supabase.
-const SUPABASE_URL = "https://iomuewojectwavcvdalt.supabase.co";
+const SUPABASE_URL = "https://pogkbadqfmwvhidvamff.supabase.co";
 
 // Tempel nilai Publishable key (awalan sb_publishable_) di antara tanda kutip.
 // Jangan gunakan Secret key atau service_role key di website.
