@@ -1,1 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Menu Usaha — KASSIRO</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17251f;background:#f7f8f5;font-synthesis:none;--green:#123c32;--green2:#1c6b54;--muted:#66756d;--line:#e3e9e4;--white:#fff;--red:#a33333}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}.wrap{width:min(980px,calc(100% - 32px));margin:0 auto}.top{background:#fff;border-bottom:1px solid var(--line)}.toprow{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:20px;font-weight:850;color:var(--green)}.userbox{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.button{border:0;border-radius:9px;padding:11px 15px;font-weight:750;cursor:pointer}.button:disabled{opacity:.6;cursor:wait}.primary{background:var(--green);color:#fff}.secondary{background:#eaf2ed;color:var(--green)}.danger{background:#fff1ef;color:var(--red)}main{padding:36px 0 60px}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}.heading h1{color:var(--green);font-size:30px;letter-spacing:-1px;margin:0 0 6px}.heading p{margin:0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:18px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 8px 25px #153b3010}.card h2{font-size:17px;color:var(--green);margin:0 0 16px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;font-weight:750}.field input,.field select{width:100%;height:43px;padding:0 11px;border:1px solid #d9e2dc;border-radius:8px;background:#fff;color:#17251f}.field input:focus,.field select:focus{outline:2px solid #1c6b5440;border-color:#1c6b54}.form-actions{display:flex;gap:8px;margin-top:17px}.form-actions .button{flex:1}.status{display:none;margin-top:13px;border-radius:8px;padding:11px 12px;font-size:13px;line-height:1.5}.status.show{display:block}.status.info{background:#edf6f0;color:#23553e}.status.error{background:#fff0ee;color:#8a2828}.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.list-head h2{margin:0}.count{font-size:12px;color:var(--muted)}.empty{padding:35px 12px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:10px}.product{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #edf0ed}.product:last-child{border-bottom:0}.product-name{font-weight:750;color:#22392e}.product-meta{font-size:12px;color:var(--muted);margin-top:4px}.product-price{font-weight:850;color:var(--green);white-space:nowrap}.product-actions{display:flex;gap:6px;margin-top:8px}.small{padding:7px 10px;font-size:12px;border-radius:7px}.loading{color:var(--muted);font-size:14px;padding:20px 0}.footnote{color:#77847d;font-size:12px;line-height:1.6;margin-top:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.toprow{align-items:flex-start;padding:14px 0;flex-direction:column}.userbox{width:100%;justify-content:space-between}.heading h1{font-size:26px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap toprow">
+    <a class="brand" href="./">KASSIRO</a>
+    <div class="userbox"><span id="userEmail">Memeriksa sesi…</span><button class="button secondary" id="logoutButton" type="button">Keluar</button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="heading"><div><h1>Menu usaha</h1><p>Tambah menu dan harga. Daftar ini hanya untuk akun Anda.</p></div></div>
+    <div class="grid">
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle">Tambah menu</h2>
+        <form id="productForm">
+          <div class="field"><label for="productName">Nama menu</label><input id="productName" maxlength="100" required placeholder="Contoh: Teh Sosro"></div>
+          <div class="field"><label for="productCategory">Kategori</label><select id="productCategory" required><option value="Minuman">Minuman</option><option value="Makanan">Makanan</option><option value="Lainnya">Lainnya</option></select></div>
+          <div class="field"><label for="productPrice">Harga (Rp)</label><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" required placeholder="4000"></div>
+          <div class="form-actions"><button class="button primary" id="saveButton" type="submit">Simpan menu</button><button class="button secondary" id="cancelEdit" type="button" hidden>Batal</button></div>
+        </form>
+        <div class="status" id="formStatus" role="status" aria-live="polite"></div>
+        <p class="footnote">Harga disimpan sebagai angka rupiah tanpa titik, misalnya 4000.</p>
+      </section>
+      <section class="card" aria-labelledby="listTitle">
+        <div class="list-head"><h2 id="listTitle">Daftar menu</h2><span class="count" id="productCount">0 menu</span></div>
+        <div id="productList" class="loading">Memuat menu…</div>
+        <div class="status" id="listStatus" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    import { supabase, supabaseConfigured } from './supabase.js';
+
+    const form = document.querySelector('#productForm');
+    const list = document.querySelector('#productList');
+    const statusBox = document.querySelector('#formStatus');
+    const listStatus = document.querySelector('#listStatus');
+    const saveButton = document.querySelector('#saveButton');
+    const cancelEdit = document.querySelector('#cancelEdit');
+    const formTitle = document.querySelector('#formTitle');
+    const nameInput = document.querySelector('#productName');
+    const categoryInput = document.querySelector('#productCategory');
+    const priceInput = document.querySelector('#productPrice');
+    const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+    let currentUser = null;
+    let editingId = null;
+
+    function showStatus(element, message, kind = 'info') {
+      element.textContent = message;
+      element.className = `status show ${kind}`;
+    }
+    function clearStatus(element) {
+      element.textContent = '';
+      element.className = 'status';
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+    }
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      categoryInput.value = 'Minuman';
+      formTitle.textContent = 'Tambah menu';
+      saveButton.textContent = 'Simpan menu';
+      cancelEdit.hidden = true;
+      clearStatus(statusBox);
+    }
+    async function loadProducts() {
+      list.className = 'loading';
+      list.textContent = 'Memuat menu…';
+      clearStatus(listStatus);
+      const { data, error } = await supabase
+        .from('products')
+        .select('id,name,category,price')
+        .eq('owner_id', currentUser.id)
+        .order('name', { ascending: true });
+
+      if (error) {
+        list.className = '';
+        list.textContent = '';
+        showStatus(listStatus, `Gagal memuat menu: ${error.message}. Periksa kolom tabel dan kebijakan RLS products.`, 'error');
+        return;
+      }
+      document.querySelector('#productCount').textContent = `${data.length} menu`;
+      if (!data.length) {
+        list.className = 'empty';
+        list.textContent = 'Belum ada menu. Tambahkan menu pertama melalui formulir di sebelah kiri.';
+        return;
+      }
+
+      list.className = '';
+      list.innerHTML = data.map(item => `
+        <article class="product">
+          <div><div class="product-name">${escapeHtml(item.name)}</div>
+            <div class="product-meta">${escapeHtml(item.category || 'Lainnya')}</div>
+            <div class="product-actions">
+              <button class="button secondary small" type="button" data-edit="${escapeHtml(item.id)}">Ubah</button>
+              <button class="button danger small" type="button" data-delete="${escapeHtml(item.id)}">Hapus</button>
+            </div>
+          </div>
+          <div class="product-price">${money.format(Number(item.price) || 0)}</div>
+        </article>`).join('');
+
+      list.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => {
+        const item = data.find(row => row.id === button.dataset.edit);
+        if (!item) return;
+        editingId = item.id;
+        nameInput.value = item.name;
+        categoryInput.value = item.category || 'Lainnya';
+        priceInput.value = item.price;
+        formTitle.textContent = 'Ubah menu';
+        saveButton.textContent = 'Simpan perubahan';
+        cancelEdit.hidden = false;
+        clearStatus(statusBox);
+        nameInput.focus();
+      }));
+
+      list.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', async () => {
+        const item = data.find(row => row.id === button.dataset.delete);
+        if (!item || !window.confirm(`Hapus menu “${item.name}”?`)) return;
+        button.disabled = true;
+        const { error: deleteError } = await supabase.from('products').delete().eq('id', item.id).eq('owner_id', currentUser.id);
+        if (deleteError) {
+          button.disabled = false;
+          showStatus(listStatus, `Gagal menghapus menu: ${deleteError.message}. Periksa kebijakan RLS products.`, 'error');
+          return;
+        }
+        await loadProducts();
+      }));
+    }
+
+    async function start() {
+      if (!supabaseConfigured || !supabase) {
+        list.textContent = '';
+        showStatus(listStatus, 'Koneksi Supabase belum diatur di supabase.js.', 'error');
+        return;
+      }
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) {
+        document.querySelector('#userEmail').textContent = 'Belum login';
+        list.className = 'empty';
+        list.textContent = 'Silakan login terlebih dahulu melalui halaman utama.';
+        document.querySelector('#logoutButton').textContent = 'Ke halaman login';
+        document.querySelector('#logoutButton').onclick = () => { window.location.href = './'; };
+        return;
+      }
+      currentUser = data.user;
+      document.querySelector('#userEmail').textContent = currentUser.email || 'Akun aktif';
+      await loadProducts();
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      clearStatus(statusBox);
+      const name = nameInput.value.trim();
+      const category = categoryInput.value;
+      const price = Number(priceInput.value);
+      if (!name || !Number.isSafeInteger(price) || price < 0) {
+        showStatus(statusBox, 'Isi nama menu dan harga rupiah dengan benar.', 'error');
+        return;
+      }
+      const wasEditing = Boolean(editingId);
+      saveButton.disabled = true;
+      saveButton.textContent = wasEditing ? 'Menyimpan…' : 'Menambahkan…';
+      const values = { name, category, price };
+      const result = wasEditing
+        ? await supabase.from('products').update(values).eq('id', editingId).eq('owner_id', currentUser.id)
+        : await supabase.from('products').insert({ ...values, owner_id: currentUser.id });
+      saveButton.disabled = false;
+      saveButton.textContent = wasEditing ? 'Simpan perubahan' : 'Simpan menu';
+      if (result.error) {
+        showStatus(statusBox, `Gagal menyimpan menu: ${result.error.message}. Pastikan RLS mengizinkan akun ini mengelola products.`, 'error');
+        return;
+      }
+      resetForm();
+      showStatus(statusBox, wasEditing ? 'Perubahan tersimpan.' : 'Menu berhasil ditambahkan.');
+      await loadProducts();
+    });
+
+    cancelEdit.addEventListener('click', resetForm);
+    document.querySelector('#logoutButton').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      window.location.href = './';
+    });
+    start();
+  </script>
+</body>
+</html>
 
