@@ -9,9 +9,8 @@ const SUPABASE_URL = "https://iomuewojectwavcvdalt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1bkF09SJO1vGEjAmpcuPRA_K8wn4E6k";
 
 export const supabaseConfigured =
-  SUPABASE_PUBLISHABLE_KEY !== "sb_publishable_1bkF09SJO1vGEjAmpcuPRA_K8wn4E6k";
+  SUPABASE_PUBLISHABLE_KEY !== "PASTE_PUBLISHABLE_KEY_HERE";
 
 export const supabase = supabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   : null;
-
