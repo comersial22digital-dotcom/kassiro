@@ -1,1 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c32">
+<meta name="description" content="Demo web KASSIRO Kasir untuk tutorial transaksi, kelola menu, dan simulasi struk tanpa lisensi.">
+<title>KASSIRO Kasir · Demo Web</title>
+<link rel="icon" href="logo.webp" type="image/webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand"><img src="logo.webp" alt="Logo KASSIRO" width="45" height="45"><div><strong>KASSIRO</strong><small>KASIR</small></div></div>
+    <div class="header-right"><span class="demo-tag"><span></span> Demo web</span><button class="help" data-action="help" aria-label="Panduan penggunaan">? <span>Panduan</span></button></div>
+  </div>
+  <nav class="nav" aria-label="Menu utama">
+    <button data-tab="cashier" class="active">Kasir</button><button data-tab="menu">Menu</button><button data-tab="history">Riwayat</button><button data-tab="settings">Atur</button>
+  </nav>
+</header>
+<main id="app" class="main" aria-live="off"></main>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-button" data-action="close" aria-label="Tutup">×</button></div><div id="modal-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print-area" aria-hidden="true"></div>
+<noscript>Aktifkan JavaScript untuk mencoba KASSIRO Kasir.</noscript>
+</body>
+</html>
 
