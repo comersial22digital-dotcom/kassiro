@@ -1,0 +1,30 @@
+KASSIRO KASIR - DEMO WEB
+========================
+Source code versi demo 22 Desember 2026. HTML, CSS, JavaScript, dan logo
+sama persis dengan ekspor Site aslinya. Tidak memerlukan aktivasi lisensi.
+
+INSTALASI HOSTING
+1. Masuk ke File Manager hosting.
+2. Buka document root domain (biasanya public_html).
+3. Jika domain sudah memiliki website, buat folder demo.
+4. Upload ZIP ini ke folder demo, lalu Extract.
+5. Pastikan index.html, app.js, style.css, logo.webp ada langsung
+   di folder tersebut, bukan di folder tambahan.
+6. Akses https://domain-anda.tld/demo/ (ganti domain-anda.tld).
+   Untuk domain khusus demo, file dapat ditempatkan di document root.
+   Jangan menimpa index.html website yang sedang aktif.
+
+Tidak perlu PHP, Node.js, npm, database, Supabase, atau API key.
+Aktifkan HTTPS melalui fasilitas SSL hosting jika belum aktif.
+
+UJI LOKAL DI WINDOWS
+Ekstrak ZIP ke folder kosong. Buka CMD pada folder tersebut.
+Jika Python tersedia:
+    python -m http.server 8080
+Buka http://localhost:8080/ di browser. Hentikan dengan Ctrl+C.
+
+CATATAN
+Demo menyimpan perubahan di localStorage browser per origin (domain + protokol + port).
+Data tidak sinkron antar perangkat dan tidak terhubung ke APK Kasir asli.
+Gunakan data contoh; jangan masukkan data pelanggan asli.
+Cetak struk memakai dialog cetak browser, bukan Bluetooth langsung.
